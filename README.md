@@ -59,7 +59,9 @@ Star/snowflake schema, 11 tables, ~100 DAX measures.
 2. In **Transform data → Manage parameters**, set `DataFolder` to your local `data\` folder (keep the trailing backslash).
 3. Refresh. When asked, connect to `https://api.fdic.gov` with **Anonymous** access.
 
-**Tools:** Power BI Desktop (PBIP/TMDL), DAX, Power Query (M), Python (data generation), FDIC BankFind API
+**Tools:** Power BI Desktop (PBIP/TMDL), DAX, Power Query (M), Python (data generation), FDIC BankFind API, AI (Claude)
+
+**Built with AI:** AI handled the heavy lifting of the build; I designed the analysis, did the critical calculations and checked every number.
 
 ---
-Built by **Bright Boateng** · [LinkedIn](https://www.linkedin.com/in/bright-boateng-999794383) · [GitHub](https://github.com/brightboatengjay-tech)
+Built by **Bright Boateng**, Power BI Developer & Data Analyst | AI-Powered Analytics · [LinkedIn](https://www.linkedin.com/in/bright-boateng-999794383) · [GitHub](https://github.com/brightboatengjay-tech)
