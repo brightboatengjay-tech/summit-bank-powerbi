@@ -1,0 +1,34 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+
+annotation PBI_QueryOrder = ["Branches","Customers","Accounts","Account Balances","Transactions","Loans","Loan Monthly","Financials","FDIC Peers","DataFolder"]
+
+ref table Branches
+ref table Customers
+ref table Accounts
+ref table 'Account Balances'
+ref table Transactions
+ref table Loans
+ref table 'Loan Monthly'
+ref table Financials
+ref table 'FDIC Peers'
+ref table Date
+ref table 'Peer Metrics'
+ref table _Measures
+ref table DateTableTemplate_56fa3f88-0890-4183-b6ed-f71a8eb7716e
+ref table LocalDateTable_e46ba588-28ea-4a9e-83c8-fe58fec1128c
+ref table LocalDateTable_5b7cf2ca-6502-4464-bd66-a9e6a7445b42
+ref table LocalDateTable_5dbbfcbc-38e7-4550-a95a-dc314b6c6be1
+
+ref cultureInfo en-US
+

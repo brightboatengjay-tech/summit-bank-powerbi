@@ -1,0 +1,78 @@
+relationship Accounts_CustomerID_Customers_CustomerID
+	fromColumn: Accounts.CustomerID
+	toColumn: Customers.CustomerID
+
+relationship Accounts_BranchID_Branches_BranchID
+	fromColumn: Accounts.BranchID
+	toColumn: Branches.BranchID
+
+relationship 'Account Balances_AccountID_Accounts_AccountID'
+	fromColumn: 'Account Balances'.AccountID
+	toColumn: Accounts.AccountID
+
+relationship Transactions_AccountID_Accounts_AccountID
+	fromColumn: Transactions.AccountID
+	toColumn: Accounts.AccountID
+
+relationship Loans_CustomerID_Customers_CustomerID
+	fromColumn: Loans.CustomerID
+	toColumn: Customers.CustomerID
+
+relationship Loans_BranchID_Branches_BranchID
+	fromColumn: Loans.BranchID
+	toColumn: Branches.BranchID
+
+relationship 'Loan Monthly_LoanID_Loans_LoanID'
+	fromColumn: 'Loan Monthly'.LoanID
+	toColumn: Loans.LoanID
+
+relationship 'Account Balances_Month End_Date_Date'
+	fromColumn: 'Account Balances'.'Month End'
+	toColumn: Date.Date
+
+relationship Transactions_Date_Date_Date
+	fromColumn: Transactions.Date
+	toColumn: Date.Date
+
+relationship 'Loan Monthly_Month End_Date_Date'
+	fromColumn: 'Loan Monthly'.'Month End'
+	toColumn: Date.Date
+
+relationship 'Financials_Month End_Date_Date'
+	fromColumn: Financials.'Month End'
+	toColumn: Date.Date
+
+relationship 'FDIC Peers_Report Date_Date_Date'
+	fromColumn: 'FDIC Peers'.'Report Date'
+	toColumn: Date.Date
+
+relationship 'Loans_Origination Date_Date_Date'
+	isActive: false
+	fromColumn: Loans.'Origination Date'
+	toColumn: Date.Date
+
+relationship 'Customers_Join Date_Date_Date'
+	isActive: false
+	fromColumn: Customers.'Join Date'
+	toColumn: Date.Date
+
+relationship 'Customers_Churn Date_Date_Date'
+	isActive: false
+	fromColumn: Customers.'Churn Date'
+	toColumn: Date.Date
+
+relationship bfe6e042-64a9-4bea-9aa9-bf40fec15555
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Accounts.'Open Date'
+	toColumn: LocalDateTable_e46ba588-28ea-4a9e-83c8-fe58fec1128c.Date
+
+relationship 7ce8e658-1296-4409-9a30-e8856402dc28
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Accounts.'Close Date'
+	toColumn: LocalDateTable_5b7cf2ca-6502-4464-bd66-a9e6a7445b42.Date
+
+relationship 4e06cf3e-558b-43a1-9e4a-305e84828816
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Loans.'Loan Close Date'
+	toColumn: LocalDateTable_5dbbfcbc-38e7-4550-a95a-dc314b6c6be1.Date
+

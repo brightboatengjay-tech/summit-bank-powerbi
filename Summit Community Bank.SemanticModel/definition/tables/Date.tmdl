@@ -1,0 +1,66 @@
+table Date
+	lineageTag: b80d138b-fe86-4c3e-acbb-6709e81556c6
+	dataCategory: Time
+
+	column Date
+		isUnique
+		lineageTag: f2559ef5-c8f4-4aab-b3d6-0fa71ed57169
+		isNameInferred
+		sourceColumn: [Date]
+
+	column Year
+		formatString: 0
+		lineageTag: 2478eb02-be1f-4fe3-b677-e57f0a250a53
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+	column 'Month Number'
+		isHidden
+		lineageTag: e0d67c28-f2bf-4947-9c6b-12b6b25e172d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Number]
+
+	column Month
+		lineageTag: 61bcf613-7079-42de-a5ee-57974fa6e6da
+		isNameInferred
+		sourceColumn: [Month]
+		sortByColumn: 'Month Number'
+
+	column 'Month Year'
+		lineageTag: 62b849c3-c0a9-4f1e-8e3d-f5c98a2c054e
+		isNameInferred
+		sourceColumn: [Month Year]
+		sortByColumn: YearMonth
+
+	column YearMonth
+		isHidden
+		lineageTag: 639d73a8-893a-42da-a086-fe2dd8d03304
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [YearMonth]
+
+	column Quarter
+		lineageTag: 9a85ce55-84b2-4839-96e4-262fae329ca3
+		isNameInferred
+		sourceColumn: [Quarter]
+		sortByColumn: YearQuarter
+
+	column YearQuarter
+		isHidden
+		lineageTag: e58636c3-631f-4566-84b3-db8257d222b4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [YearQuarter]
+
+	column 'Month Start'
+		formatString: mmm yyyy
+		lineageTag: 1255e71d-c528-4b9a-a3e3-4eb09b732e79
+		isNameInferred
+		sourceColumn: [Month Start]
+
+	partition Date = calculated
+		mode: import
+		source = ADDCOLUMNS ( CALENDAR ( DATE ( 2023, 1, 1 ), DATE ( 2026, 12, 31 ) ), "Year", YEAR ( [Date] ), "Month Number", MONTH ( [Date] ), "Month", FORMAT ( [Date], "mmm" ), "Month Year", FORMAT ( [Date], "mmm yyyy" ), "YearMonth", YEAR ( [Date] ) * 100 + MONTH ( [Date] ), "Quarter", "Q" & QUARTER ( [Date] ) & " " & YEAR ( [Date] ), "YearQuarter", YEAR ( [Date] ) * 10 + QUARTER ( [Date] ), "Month Start", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ) )
+

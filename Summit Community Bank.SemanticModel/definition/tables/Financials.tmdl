@@ -1,0 +1,179 @@
+table Financials
+	lineageTag: 936518ef-f088-4920-bdc4-d5cb4aa153f2
+
+	column 'Month End'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 42da54b6-6591-4ca6-8a4f-543fb4bde261
+		summarizeBy: none
+		sourceColumn: Month End
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column InterestIncomeLoans
+		dataType: decimal
+		isHidden
+		formatString: \$#,0
+		lineageTag: 0c5d430d-b6d8-4831-8cbd-c63473be3f23
+		sourceColumn: InterestIncomeLoans
+
+	column InterestIncomeSecurities
+		dataType: decimal
+		isHidden
+		formatString: \$#,0
+		lineageTag: c742d801-7665-45cf-a1ae-35d1d649d96f
+		sourceColumn: InterestIncomeSecurities
+
+	column InterestExpenseDeposits
+		dataType: decimal
+		isHidden
+		formatString: \$#,0
+		lineageTag: e844314e-5fb9-4777-806d-813b6bfd25db
+		sourceColumn: InterestExpenseDeposits
+
+	column InterestExpenseBorrowings
+		dataType: decimal
+		isHidden
+		formatString: \$#,0
+		lineageTag: e0de009e-200d-4d46-8e92-b4113c301760
+		sourceColumn: InterestExpenseBorrowings
+
+	column NetInterestIncome
+		dataType: decimal
+		isHidden
+		formatString: \$#,0
+		lineageTag: c068a847-c23b-475b-8911-6540c808cb73
+		sourceColumn: NetInterestIncome
+
+	column NonInterestIncome
+		dataType: decimal
+		isHidden
+		formatString: \$#,0
+		lineageTag: d3e5fe20-69bd-4ec3-bf04-24e6e29e8c3d
+		sourceColumn: NonInterestIncome
+
+	column NonInterestExpense
+		dataType: decimal
+		isHidden
+		formatString: \$#,0
+		lineageTag: c05b7380-b60e-4319-b45c-693c65c56c88
+		sourceColumn: NonInterestExpense
+
+	column ProvisionForCreditLosses
+		dataType: decimal
+		isHidden
+		formatString: \$#,0
+		lineageTag: 36b3f1da-f098-4ac2-8052-474ca824e54f
+		sourceColumn: ProvisionForCreditLosses
+
+	column PreTaxIncome
+		dataType: decimal
+		isHidden
+		formatString: \$#,0
+		lineageTag: d3f3ac9a-7daf-48fe-8ec3-8b5da9d77df1
+		sourceColumn: PreTaxIncome
+
+	column IncomeTax
+		dataType: decimal
+		isHidden
+		formatString: \$#,0
+		lineageTag: 3d63c304-3179-489d-9b7e-59c7fec23f34
+		sourceColumn: IncomeTax
+
+	column NetIncome
+		dataType: decimal
+		isHidden
+		formatString: \$#,0
+		lineageTag: 3c1909e6-5ab9-441e-889a-db85e3518fdc
+		sourceColumn: NetIncome
+
+	column GrossLoans
+		dataType: decimal
+		isHidden
+		formatString: \$#,0
+		lineageTag: e50cb9c8-a0f9-41fc-89dc-5f38ea505ecd
+		sourceColumn: GrossLoans
+
+	column AllowanceForCreditLosses
+		dataType: decimal
+		isHidden
+		formatString: \$#,0
+		lineageTag: 983a440d-bfad-41ef-8712-789907e7182e
+		sourceColumn: AllowanceForCreditLosses
+
+	column Securities
+		dataType: decimal
+		isHidden
+		formatString: \$#,0
+		lineageTag: d2b9c4ea-7a20-4109-b192-6a0fb23bee52
+		sourceColumn: Securities
+
+	column CashAndDueFromBanks
+		dataType: decimal
+		isHidden
+		formatString: \$#,0
+		lineageTag: 25f00296-a9c6-47b4-a77e-413deb758398
+		sourceColumn: CashAndDueFromBanks
+
+	column OtherAssets
+		dataType: decimal
+		isHidden
+		formatString: \$#,0
+		lineageTag: 1ef60894-034b-4117-87f7-1e95b1d188bd
+		sourceColumn: OtherAssets
+
+	column TotalAssets
+		dataType: decimal
+		isHidden
+		formatString: \$#,0
+		lineageTag: 30e8e64b-7288-402c-b5b8-528cb946feac
+		sourceColumn: TotalAssets
+
+	column TotalDeposits
+		dataType: decimal
+		isHidden
+		formatString: \$#,0
+		lineageTag: b7cfd3a9-1eaa-4c5a-8a29-e5fa0c9783ee
+		sourceColumn: TotalDeposits
+
+	column Borrowings
+		dataType: decimal
+		isHidden
+		formatString: \$#,0
+		lineageTag: be545d3b-bf72-480e-9de8-6f3bcc86ae48
+		sourceColumn: Borrowings
+
+	column OtherLiabilities
+		dataType: decimal
+		isHidden
+		formatString: \$#,0
+		lineageTag: ba91ee1d-57ff-44e9-bc32-956f881cbe5e
+		sourceColumn: OtherLiabilities
+
+	column Equity
+		dataType: decimal
+		isHidden
+		formatString: \$#,0
+		lineageTag: 2653a6c9-9955-4f41-aa0d-094d84dae289
+		sourceColumn: Equity
+
+	column EarningAssets
+		dataType: decimal
+		isHidden
+		formatString: \$#,0
+		lineageTag: 7aeaffee-7491-4806-b668-6f33c4764070
+		sourceColumn: EarningAssets
+
+	partition Financials = m
+		mode: import
+		source =
+				let
+				    Source = Table.PromoteHeaders(Csv.Document(File.Contents(DataFolder & "financials_monthly.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Source, {{"MonthEnd", type date}, {"InterestIncomeLoans", Currency.Type}, {"InterestIncomeSecurities", Currency.Type}, {"InterestExpenseDeposits", Currency.Type}, {"InterestExpenseBorrowings", Currency.Type}, {"NetInterestIncome", Currency.Type}, {"NonInterestIncome", Currency.Type}, {"NonInterestExpense", Currency.Type}, {"ProvisionForCreditLosses", Currency.Type}, {"PreTaxIncome", Currency.Type}, {"IncomeTax", Currency.Type}, {"NetIncome", Currency.Type}, {"GrossLoans", Currency.Type}, {"AllowanceForCreditLosses", Currency.Type}, {"Securities", Currency.Type}, {"CashAndDueFromBanks", Currency.Type}, {"OtherAssets", Currency.Type}, {"TotalAssets", Currency.Type}, {"TotalDeposits", Currency.Type}, {"Borrowings", Currency.Type}, {"OtherLiabilities", Currency.Type}, {"Equity", Currency.Type}, {"EarningAssets", Currency.Type}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"MonthEnd", "Month End"}})
+				in
+				    Renamed
+

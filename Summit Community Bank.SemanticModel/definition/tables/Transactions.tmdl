@@ -1,0 +1,54 @@
+table Transactions
+	lineageTag: 1287b533-2e94-43a9-97ac-3ee781b23a57
+
+	column 'Transaction ID'
+		dataType: int64
+		lineageTag: 28696e28-52f5-4fe9-baf3-a7cea31021bb
+		summarizeBy: none
+		sourceColumn: Transaction ID
+
+	column AccountID
+		dataType: int64
+		isHidden
+		lineageTag: 63cb4236-4b75-4f54-b796-79464f69689b
+		summarizeBy: none
+		sourceColumn: AccountID
+
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 2a39c03d-c20d-42d4-99db-b768dc5032b9
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column Type
+		dataType: string
+		lineageTag: aa2e2b45-81e4-4e16-8614-b4c76d15101d
+		sourceColumn: Type
+
+	column Channel
+		dataType: string
+		lineageTag: 7899c645-0ed7-406d-8ad8-1f7d3acfe583
+		sourceColumn: Channel
+
+	column Amount
+		dataType: decimal
+		formatString: \$#,0.00
+		lineageTag: cb60ca66-f2e8-41ab-93e1-06bec9d18328
+		sourceColumn: Amount
+
+	partition Transactions = m
+		mode: import
+		source =
+				let
+				    Source = Table.Combine(List.Transform({"transactions_2023.csv.gz", "transactions_2024.csv.gz", "transactions_2025.csv.gz", "transactions_2026.csv.gz"}, (f) => Table.PromoteHeaders(Csv.Document(Binary.Decompress(File.Contents(DataFolder & f), Compression.GZip), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]))),
+				    Typed = Table.TransformColumnTypes(Source, {{"TransactionID", Int64.Type}, {"AccountID", Int64.Type}, {"Date", type date}, {"Type", type text}, {"Channel", type text}, {"Amount", Currency.Type}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"TransactionID", "Transaction ID"}})
+				in
+				    Renamed
+

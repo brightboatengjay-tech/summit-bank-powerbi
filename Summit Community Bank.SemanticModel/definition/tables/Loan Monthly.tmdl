@@ -1,0 +1,58 @@
+table 'Loan Monthly'
+	lineageTag: 133a7ae9-7c5d-4b71-9230-0cc283160a78
+
+	column LoanID
+		dataType: int64
+		isHidden
+		lineageTag: 7a4a0ce3-7822-4dce-bef1-a893b39bd194
+		summarizeBy: none
+		sourceColumn: LoanID
+
+	column 'Month End'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: d34a28c9-f16f-49c2-901b-acacef9dbd16
+		summarizeBy: none
+		sourceColumn: Month End
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Loan Balance'
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.00
+		lineageTag: 1a271ba3-c7c5-4f64-9b08-8f99d835e507
+		sourceColumn: Loan Balance
+
+	column 'Delinquency Status'
+		dataType: string
+		lineageTag: cd4e6007-dc18-428d-ab7d-b7d1a4ddfdb1
+		sourceColumn: Delinquency Status
+
+	column Charge-Off
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.00
+		lineageTag: e20033d5-8b34-433d-a0d6-7e5e7992413e
+		sourceColumn: Charge-Off
+
+	column 'Interest Accrued'
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.00
+		lineageTag: fdecb3d0-77e1-4e8f-8d01-edbaf878ca15
+		sourceColumn: Interest Accrued
+
+	partition 'Loan Monthly' = m
+		mode: import
+		source =
+				let
+				    Source = Table.PromoteHeaders(Csv.Document(Binary.Decompress(File.Contents(DataFolder & "loan_monthly.csv.gz"), Compression.GZip), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Source, {{"LoanID", Int64.Type}, {"MonthEnd", type date}, {"Balance", Currency.Type}, {"DelinquencyStatus", type text}, {"ChargeOff", Currency.Type}, {"InterestAccrued", Currency.Type}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"MonthEnd", "Month End"}, {"Balance", "Loan Balance"}, {"DelinquencyStatus", "Delinquency Status"}, {"ChargeOff", "Charge-Off"}, {"InterestAccrued", "Interest Accrued"}})
+				in
+				    Renamed
+

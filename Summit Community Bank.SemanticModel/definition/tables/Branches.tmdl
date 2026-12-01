@@ -1,0 +1,39 @@
+table Branches
+	lineageTag: 575b4ac6-f150-4715-95c7-5ae89f520efe
+
+	column BranchID
+		dataType: int64
+		lineageTag: 26edbb1b-59d5-458c-b66b-ebda631c1dc4
+		summarizeBy: none
+		sourceColumn: BranchID
+
+	column Branch
+		dataType: string
+		lineageTag: 48305356-fe12-43b9-9ad5-d2e487a98595
+		sourceColumn: Branch
+
+	column State
+		dataType: string
+		lineageTag: 29147ff3-bd8e-43ed-a16b-69dcfc13585a
+		sourceColumn: State
+
+	column Region
+		dataType: string
+		lineageTag: a628123e-b45b-41ed-960d-40ed3540d054
+		sourceColumn: Region
+
+	column OpenYear
+		dataType: int64
+		lineageTag: ac236303-3619-40b5-838c-4885ec3824f2
+		summarizeBy: none
+		sourceColumn: OpenYear
+
+	partition Branches = m
+		mode: import
+		source =
+				let
+				    Source = Table.PromoteHeaders(Csv.Document(File.Contents(DataFolder & "branches.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Source, {{"BranchID", Int64.Type}, {"Branch", type text}, {"State", type text}, {"Region", type text}, {"OpenYear", Int64.Type}}, "en-US")
+				in
+				    Typed
+

@@ -1,0 +1,74 @@
+table Customers
+	lineageTag: 5683ac76-c761-46ec-8e0b-df9579422d27
+
+	column CustomerID
+		dataType: int64
+		lineageTag: d503b775-c8f7-4f31-b9dd-73fdd2b483fb
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+	column Segment
+		dataType: string
+		lineageTag: b73208cf-413b-4c44-8560-d7f4f842ccb4
+		sourceColumn: Segment
+
+	column 'Age Band'
+		dataType: string
+		lineageTag: 7311ab0c-ddea-4182-80ad-1b40a2fa65f0
+		sourceColumn: Age Band
+
+	column 'Credit Score'
+		dataType: int64
+		lineageTag: 817082a2-3ed0-441e-9267-aab162477513
+		summarizeBy: none
+		sourceColumn: Credit Score
+
+	column 'Credit Tier'
+		dataType: string
+		lineageTag: 259909b2-5446-4427-8953-e6ed49e94f43
+		sourceColumn: Credit Tier
+
+	column 'Home Branch ID'
+		dataType: int64
+		isHidden
+		lineageTag: be4e84a2-398c-4a2c-a22a-5fda32b10fe1
+		summarizeBy: none
+		sourceColumn: Home Branch ID
+
+	column 'Join Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: bca26293-1e8e-4c6b-a3de-06b416911cd5
+		summarizeBy: none
+		sourceColumn: Join Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Churn Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: b3580267-5c45-496f-92cc-849b0c67128d
+		summarizeBy: none
+		sourceColumn: Churn Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		lineageTag: 7cba90f3-5238-4b45-bbc1-98e7c3b0435e
+		sourceColumn: Status
+
+	partition Customers = m
+		mode: import
+		source =
+				let
+				    Source = Table.PromoteHeaders(Csv.Document(Binary.Decompress(File.Contents(DataFolder & "customers.csv.gz"), Compression.GZip), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Source, {{"CustomerID", Int64.Type}, {"Segment", type text}, {"AgeBand", type text}, {"CreditScore", Int64.Type}, {"CreditTier", type text}, {"HomeBranchID", Int64.Type}, {"JoinDate", type date}, {"ChurnDate", type date}, {"Status", type text}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"AgeBand", "Age Band"}, {"CreditScore", "Credit Score"}, {"CreditTier", "Credit Tier"}, {"HomeBranchID", "Home Branch ID"}, {"JoinDate", "Join Date"}, {"ChurnDate", "Churn Date"}})
+				in
+				    Renamed
+

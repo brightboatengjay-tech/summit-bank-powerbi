@@ -1,0 +1,26 @@
+table 'Peer Metrics'
+	lineageTag: d43d0c5b-df97-494f-b0d0-a24e673bc6bb
+
+	column Metric
+		lineageTag: 7343911c-2285-4795-bcdf-7f20e0d6caee
+		isNameInferred
+		sourceColumn: [Metric]
+		sortByColumn: 'Metric Order'
+
+	column 'Metric Order'
+		isHidden
+		lineageTag: 6cdc0e60-c52c-4685-8ac7-be5e2e558a4a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Metric Order]
+
+	column 'Higher Is Better'
+		isHidden
+		lineageTag: b3986dc2-3d56-48e8-b3f4-a9a1d888fb31
+		isNameInferred
+		sourceColumn: [Higher Is Better]
+
+	partition 'Peer Metrics' = calculated
+		mode: import
+		source = DATATABLE ( "Metric", STRING, "Metric Order", INTEGER, "Higher Is Better", BOOLEAN, { { "Return on Assets", 1, TRUE }, { "Return on Equity", 2, TRUE }, { "Net Interest Margin", 3, TRUE }, { "Efficiency Ratio", 4, FALSE }, { "Noncurrent Loans Ratio", 5, FALSE }, { "Loans to Deposits", 6, TRUE }, { "Equity to Assets", 7, TRUE } } )
+

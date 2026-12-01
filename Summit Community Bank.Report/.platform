@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Summit Community Bank"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "924023fb-971c-484a-a245-cca0b15522c5"
+  }
+}

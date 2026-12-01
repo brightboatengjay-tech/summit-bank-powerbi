@@ -1,0 +1,132 @@
+table 'FDIC Peers'
+	lineageTag: a3c1e0ca-3b93-4bff-97c4-31ac3c89be77
+
+	column 'FDIC Cert'
+		dataType: int64
+		lineageTag: 75d9f60d-61e6-4021-82da-88e9130a334d
+		summarizeBy: none
+		sourceColumn: FDIC Cert
+
+	column 'Bank Name'
+		dataType: string
+		lineageTag: d22b36d0-b10a-4f76-a175-2a5a3b589ffc
+		sourceColumn: Bank Name
+
+	column City
+		dataType: string
+		lineageTag: 5c3b7316-01df-435f-a325-d599d0bbc336
+		sourceColumn: City
+
+	column State
+		dataType: string
+		lineageTag: 18ac2a2b-b84c-4028-b1b3-ae2458800fb0
+		sourceColumn: State
+
+	column 'Report Date'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: eeacdc47-19b5-45c7-b8f0-46853eec60aa
+		summarizeBy: none
+		sourceColumn: Report Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total Assets'
+		dataType: double
+		formatString: \$#,0
+		lineageTag: b44a109a-4897-462d-ad14-d391807a134e
+		sourceColumn: Total Assets
+
+	column 'Total Deposits'
+		dataType: double
+		formatString: \$#,0
+		lineageTag: 480c1965-3c52-4362-a4c9-396c5caf13b2
+		sourceColumn: Total Deposits
+
+	column 'Net Loans'
+		dataType: double
+		formatString: \$#,0
+		lineageTag: f970c613-901f-4d15-834b-b54d012d3bdf
+		sourceColumn: Net Loans
+
+	column Equity
+		dataType: double
+		formatString: \$#,0
+		lineageTag: c8972304-6cc3-4b70-8e76-e6c197eab994
+		sourceColumn: Equity
+
+	column 'Net Income YTD'
+		dataType: double
+		formatString: \$#,0
+		lineageTag: 0a4e32ce-8136-45e2-8fdc-c9d325bb487d
+		sourceColumn: Net Income YTD
+
+	column ROA
+		dataType: double
+		formatString: 0.00%
+		lineageTag: bf19a916-d1e4-4ed5-a30d-d2076f03312f
+		sourceColumn: ROA
+
+	column ROE
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 251c1293-332c-4d67-a2e7-7b383b45b886
+		sourceColumn: ROE
+
+	column NIM
+		dataType: double
+		formatString: 0.00%
+		lineageTag: df5326e3-7274-4610-bf5b-578237841836
+		sourceColumn: NIM
+
+	column 'Efficiency Ratio'
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 3ce9249e-5087-45ff-ac4e-74f1dec42ab5
+		sourceColumn: Efficiency Ratio
+
+	column 'Noncurrent Loans Ratio'
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 7dbba26f-c8b0-49e0-a813-4e4517bf4ef1
+		sourceColumn: Noncurrent Loans Ratio
+
+	column 'Loans to Deposits'
+		dataType: double
+		formatString: 0.00%
+		lineageTag: fdebca14-d714-4a62-be8e-1abdd23bf550
+		sourceColumn: Loans to Deposits
+
+	column 'Equity to Assets'
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 3c249e11-d78e-4f0d-9389-64da693f7e24
+		sourceColumn: Equity to Assets
+
+	partition 'FDIC Peers' = m
+		mode: import
+		source =
+				let
+				    Fields = "CERT,NAMEFULL,CITY,STNAME,REPDTE,ASSET,DEP,LNLSNET,EQ,NETINC,ROA,ROE,NIMY,EEFFR,NCLNLSR,LNLSDEPR",
+				    GetPage = (offset as number) => Json.Document(Web.Contents("https://api.fdic.gov/banks/financials", [Query = [filters = "ASSET:[1000000 TO 5000000] AND REPDTE:[20230331 TO 20261231]", fields = Fields, limit = "10000", offset = Number.ToText(offset), sort_by = "REPDTE", sort_order = "ASC", format = "json"]])),
+				    First = GetPage(0),
+				    Total = First[meta][total],
+				    Pages = List.Generate(() => 0, each _ < Total, each _ + 10000, each if _ = 0 then First else GetPage(_)),
+				    Rows = List.Combine(List.Transform(Pages, each List.Transform(_[data], each _[data]))),
+				    Raw = Table.FromRecords(Rows, Text.Split(Fields, ","), MissingField.UseNull),
+				    Typed = Table.TransformColumns(Raw, {
+				        {"REPDTE", each Date.FromText(Text.From(_), [Format = "yyyyMMdd"]), type date},
+				        {"CERT", each Int64.From(_), Int64.Type},
+				        {"ASSET", each _ * 1000, type number}, {"DEP", each _ * 1000, type number}, {"LNLSNET", each _ * 1000, type number},
+				        {"EQ", each _ * 1000, type number}, {"NETINC", each _ * 1000, type number},
+				        {"ROA", each _ / 100, type number}, {"ROE", each _ / 100, type number}, {"NIMY", each _ / 100, type number},
+				        {"EEFFR", each _ / 100, type number}, {"NCLNLSR", each _ / 100, type number}, {"LNLSDEPR", each _ / 100, type number}}),
+				    Texts = Table.TransformColumnTypes(Typed, {{"NAMEFULL", type text}, {"CITY", type text}, {"STNAME", type text}}),
+				    EqA = Table.AddColumn(Texts, "Equity to Assets", each if [ASSET] = null or [ASSET] = 0 then null else [EQ] / [ASSET], type number),
+				    Renamed = Table.RenameColumns(EqA, {{"CERT", "FDIC Cert"}, {"NAMEFULL", "Bank Name"}, {"CITY", "City"}, {"STNAME", "State"}, {"REPDTE", "Report Date"}, {"ASSET", "Total Assets"}, {"DEP", "Total Deposits"}, {"LNLSNET", "Net Loans"}, {"EQ", "Equity"}, {"NETINC", "Net Income YTD"}, {"ROA", "ROA"}, {"ROE", "ROE"}, {"NIMY", "NIM"}, {"EEFFR", "Efficiency Ratio"}, {"NCLNLSR", "Noncurrent Loans Ratio"}, {"LNLSDEPR", "Loans to Deposits"}})
+				in
+				    Renamed
+

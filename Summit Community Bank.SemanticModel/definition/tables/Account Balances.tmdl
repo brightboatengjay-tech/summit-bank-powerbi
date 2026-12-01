@@ -1,0 +1,39 @@
+table 'Account Balances'
+	lineageTag: 789299f1-5fb0-4c85-9cd5-09421931459b
+
+	column AccountID
+		dataType: int64
+		isHidden
+		lineageTag: f69b8002-8527-4267-a268-12e2c17cf56f
+		summarizeBy: none
+		sourceColumn: AccountID
+
+	column 'Month End'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 44b47c82-8ae3-43f0-9e3f-b6467125b701
+		summarizeBy: none
+		sourceColumn: Month End
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column Balance
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.00
+		lineageTag: 6a2d8f01-e9cf-4d4d-bbf7-168f0a7a127c
+		sourceColumn: Balance
+
+	partition 'Account Balances' = m
+		mode: import
+		source =
+				let
+				    Source = Table.PromoteHeaders(Csv.Document(Binary.Decompress(File.Contents(DataFolder & "account_balances.csv.gz"), Compression.GZip), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Source, {{"AccountID", Int64.Type}, {"MonthEnd", type date}, {"Balance", Currency.Type}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"MonthEnd", "Month End"}})
+				in
+				    Renamed
+

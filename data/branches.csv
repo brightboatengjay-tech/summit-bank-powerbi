@@ -1,0 +1,19 @@
+BranchID,Branch,State,Region,OpenYear
+1,Yonkers,NY,Westchester,1988
+2,White Plains,NY,Westchester,1999
+3,New Rochelle,NY,Westchester,1979
+4,Peekskill,NY,Westchester,1970
+5,Mount Kisco,NY,Westchester,1993
+6,Poughkeepsie,NY,Hudson Valley,1986
+7,Newburgh,NY,Hudson Valley,1984
+8,Kingston,NY,Hudson Valley,1984
+9,Beacon,NY,Hudson Valley,2008
+10,Middletown,NY,Hudson Valley,1997
+11,Stamford,CT,Fairfield County,1987
+12,Norwalk,CT,Fairfield County,1975
+13,Danbury,CT,Fairfield County,1988
+14,Bridgeport,CT,Fairfield County,1984
+15,Hackensack,NJ,North Jersey,2008
+16,Paramus,NJ,North Jersey,1991
+17,Morristown,NJ,North Jersey,1971
+18,Paterson,NJ,North Jersey,1977

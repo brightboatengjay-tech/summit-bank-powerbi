@@ -1,0 +1,110 @@
+table Loans
+	lineageTag: c1ec84f3-32f4-4918-8825-2483f3abb021
+
+	column LoanID
+		dataType: int64
+		lineageTag: 966ec3a2-0c9f-43e2-a526-0026928d8c25
+		summarizeBy: none
+		sourceColumn: LoanID
+
+	column CustomerID
+		dataType: int64
+		isHidden
+		lineageTag: 772a8d38-006c-452d-bd59-025d7845b822
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+	column BranchID
+		dataType: int64
+		isHidden
+		lineageTag: e4d4cb9d-7862-4316-a2a7-608f3c945a17
+		summarizeBy: none
+		sourceColumn: BranchID
+
+	column 'Loan Product'
+		dataType: string
+		lineageTag: b6a8abba-214a-44db-a439-bbf1059b4721
+		summarizeBy: none
+		sourceColumn: Loan Product
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Origination Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: eab7f588-a625-4b42-837a-7edf3a932c81
+		summarizeBy: none
+		sourceColumn: Origination Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Original Amount'
+		dataType: decimal
+		formatString: \$#,0
+		lineageTag: 820c2fc0-d93f-4d88-8803-6324c25d4475
+		summarizeBy: sum
+		sourceColumn: Original Amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Interest Rate %'
+		dataType: double
+		formatString: 0.00
+		lineageTag: 91c54ea5-1063-4179-a247-effaa2f6328e
+		summarizeBy: sum
+		sourceColumn: Interest Rate %
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Term (Months)'
+		dataType: int64
+		lineageTag: a332132c-6a5a-4b8a-a69a-8413488bcf9e
+		summarizeBy: sum
+		sourceColumn: Term (Months)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Credit Score at Origination'
+		dataType: int64
+		lineageTag: 6926afcf-2762-4759-8359-2945bfd10964
+		summarizeBy: sum
+		sourceColumn: Credit Score at Origination
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Loan Status'
+		dataType: string
+		lineageTag: 17a36026-d587-4fe5-acf0-d915e12347b1
+		summarizeBy: none
+		sourceColumn: Loan Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Loan Close Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: ebbf5cb7-9285-4b91-b2dd-ef3b7044a307
+		summarizeBy: none
+		sourceColumn: Loan Close Date
+
+		variation Variation
+			isDefault
+			relationship: 4e06cf3e-558b-43a1-9e4a-305e84828816
+			defaultHierarchy: LocalDateTable_5dbbfcbc-38e7-4550-a95a-dc314b6c6be1.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Loans = m
+		mode: import
+		source =
+				let
+				    Source = Table.PromoteHeaders(Csv.Document(Binary.Decompress(File.Contents(DataFolder & "loans.csv.gz"), Compression.GZip), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Source, {{"LoanID", Int64.Type}, {"CustomerID", Int64.Type}, {"BranchID", Int64.Type}, {"Product", type text}, {"OriginationDate", type date}, {"OriginalAmount", Currency.Type}, {"InterestRate", type number}, {"TermMonths", Int64.Type}, {"CreditScoreAtOrigination", Int64.Type}, {"Status", type text}, {"CloseDate", type date}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"Product", "Loan Product"}, {"OriginationDate", "Origination Date"}, {"OriginalAmount", "Original Amount"}, {"InterestRate", "Interest Rate %"}, {"TermMonths", "Term (Months)"}, {"CreditScoreAtOrigination", "Credit Score at Origination"}, {"Status", "Loan Status"}, {"CloseDate", "Loan Close Date"}})
+				in
+				    Renamed
+

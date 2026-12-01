@@ -1,0 +1,82 @@
+table Accounts
+	lineageTag: 1a117894-378e-4e3e-ba49-6bb326ef265b
+
+	column AccountID
+		dataType: int64
+		lineageTag: ff65537f-87c8-4a1b-b741-9430c78e6700
+		summarizeBy: none
+		sourceColumn: AccountID
+
+	column CustomerID
+		dataType: int64
+		isHidden
+		lineageTag: c93c47d8-01d1-496c-82d5-84a7c44925a1
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+	column Product
+		dataType: string
+		lineageTag: c1e90232-5c6e-4482-acda-bc8f460e4111
+		summarizeBy: none
+		sourceColumn: Product
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Open Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 36404fa2-0b55-42fe-8a17-71649b190f5f
+		summarizeBy: none
+		sourceColumn: Open Date
+
+		variation Variation
+			isDefault
+			relationship: bfe6e042-64a9-4bea-9aa9-bf40fec15555
+			defaultHierarchy: LocalDateTable_e46ba588-28ea-4a9e-83c8-fe58fec1128c.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Close Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 54bc483f-b4d3-4938-bd53-ca1bad67e98e
+		summarizeBy: none
+		sourceColumn: Close Date
+
+		variation Variation
+			isDefault
+			relationship: 7ce8e658-1296-4409-9a30-e8856402dc28
+			defaultHierarchy: LocalDateTable_5b7cf2ca-6502-4464-bd66-a9e6a7445b42.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column BranchID
+		dataType: int64
+		isHidden
+		lineageTag: c1fd6b84-7531-452d-a814-a3294dbf4455
+		summarizeBy: none
+		sourceColumn: BranchID
+
+	column 'Opening Balance (Dec 2022)'
+		dataType: decimal
+		formatString: \$#,0.00
+		lineageTag: bc4aecf8-8493-4223-a8fa-384c96eb566c
+		summarizeBy: sum
+		sourceColumn: Opening Balance (Dec 2022)
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Accounts = m
+		mode: import
+		source =
+				let
+				    Source = Table.PromoteHeaders(Csv.Document(Binary.Decompress(File.Contents(DataFolder & "accounts.csv.gz"), Compression.GZip), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Source, {{"AccountID", Int64.Type}, {"CustomerID", Int64.Type}, {"Product", type text}, {"OpenDate", type date}, {"CloseDate", type date}, {"BranchID", Int64.Type}, {"OpeningBalance", Currency.Type}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"OpenDate", "Open Date"}, {"CloseDate", "Close Date"}, {"OpeningBalance", "Opening Balance (Dec 2022)"}})
+				in
+				    Renamed
+

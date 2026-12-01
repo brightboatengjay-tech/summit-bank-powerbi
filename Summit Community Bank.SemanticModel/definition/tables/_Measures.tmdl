@@ -1,0 +1,749 @@
+table _Measures
+	lineageTag: 180abefb-fbbf-4e2e-a6d5-dd0b45dc0a66
+
+	/// Last month-end with data in the current date context (snapshot measures read balances at this date).
+	measure '_Last Month End' = CALCULATE ( MAX ( Financials[Month End] ) )
+		formatString: yyyy-mm-dd
+		isHidden
+		displayFolder: _Helpers
+		lineageTag: 4da31373-51ae-4720-99d6-e629ede2f5c6
+
+	measure '_First Month End' = CALCULATE ( MIN ( Financials[Month End] ) )
+		formatString: yyyy-mm-dd
+		isHidden
+		displayFolder: _Helpers
+		lineageTag: 806ea13e-cf9c-4bf5-8bf7-205b9c7128a1
+
+	/// Number of months of data in context; used to annualize flow measures.
+	measure _Months = DISTINCTCOUNT ( Financials[Month End] )
+		formatString: 0
+		isHidden
+		displayFolder: _Helpers
+		lineageTag: e64fdd31-b3ca-4a9f-9e04-eaf547342f66
+
+	measure 'Net Income' = SUM ( Financials[NetIncome] )
+		formatString: \$#,0
+		displayFolder: Financial Performance
+		lineageTag: adc4c108-8224-4ecb-a1c9-f3928454e800
+
+	measure 'Net Interest Income' = SUM ( Financials[NetInterestIncome] )
+		formatString: \$#,0
+		displayFolder: Financial Performance
+		lineageTag: 49352af5-bcdd-415d-a66c-adcf1947898b
+
+	measure 'Non-Interest Income' = SUM ( Financials[NonInterestIncome] )
+		formatString: \$#,0
+		displayFolder: Financial Performance
+		lineageTag: e61cf933-5260-4ff9-8387-5403e10c298e
+
+	measure 'Non-Interest Expense' = SUM ( Financials[NonInterestExpense] )
+		formatString: \$#,0
+		displayFolder: Financial Performance
+		lineageTag: 50bccd13-16c3-4598-a314-d0655ada34b5
+
+	measure 'Provision for Credit Losses' = SUM ( Financials[ProvisionForCreditLosses] )
+		formatString: \$#,0
+		displayFolder: Financial Performance
+		lineageTag: 9367731e-7abd-4c0d-89de-5a20ad9455db
+
+	measure 'Interest Income' = SUM ( Financials[InterestIncomeLoans] ) + SUM ( Financials[InterestIncomeSecurities] )
+		formatString: \$#,0
+		displayFolder: Financial Performance
+		lineageTag: d0e582a0-8d58-44ae-a0d6-a6255c6e0eba
+
+	measure 'Interest Expense' = SUM ( Financials[InterestExpenseDeposits] ) + SUM ( Financials[InterestExpenseBorrowings] )
+		formatString: \$#,0
+		displayFolder: Financial Performance
+		lineageTag: 72a95406-feb8-4ed2-8ddc-cf5bc7a4b560
+
+	measure 'Total Revenue' = [Net Interest Income] + [Non-Interest Income]
+		formatString: \$#,0
+		displayFolder: Financial Performance
+		lineageTag: d78717d6-c4db-42fe-8c1b-4f7c3ce0c6cc
+
+	measure 'Total Assets' =
+			VAR m = [_Last Month End]
+			RETURN CALCULATE ( SUM ( Financials[TotalAssets] ), REMOVEFILTERS ( 'Date' ), Financials[Month End] = m )
+		formatString: \$#,0
+		displayFolder: Financial Performance
+		lineageTag: 44e5a75c-4172-43c5-88f8-11bdd916fd5f
+
+	measure 'Total Equity' =
+			VAR m = [_Last Month End]
+			RETURN CALCULATE ( SUM ( Financials[Equity] ), REMOVEFILTERS ( 'Date' ), Financials[Month End] = m )
+		formatString: \$#,0
+		displayFolder: Financial Performance
+		lineageTag: 4b03e873-d583-43db-9d71-7176b001c9f9
+
+	/// Annualized net income / average total assets.
+	measure 'Return on Assets' = DIVIDE ( [Net Income], AVERAGE ( Financials[TotalAssets] ) ) * DIVIDE ( 12, [_Months] )
+		formatString: 0.00%
+		displayFolder: Financial Performance
+		lineageTag: 255c3a47-cc4b-4c81-9e6a-f027be5077ea
+
+	/// Annualized net income / average equity.
+	measure 'Return on Equity' = DIVIDE ( [Net Income], AVERAGE ( Financials[Equity] ) ) * DIVIDE ( 12, [_Months] )
+		formatString: 0.00%
+		displayFolder: Financial Performance
+		lineageTag: 7205a3d7-d51f-46cc-89eb-422937144ec6
+
+	/// Annualized net interest income / average earning assets.
+	measure 'Net Interest Margin' = DIVIDE ( [Net Interest Income], AVERAGE ( Financials[EarningAssets] ) ) * DIVIDE ( 12, [_Months] )
+		formatString: 0.00%
+		displayFolder: Financial Performance
+		lineageTag: 61ae8227-81c7-430d-b34b-109398324c1c
+
+	/// Non-interest expense / (net interest income + non-interest income). Lower is better.
+	measure 'Efficiency Ratio' = DIVIDE ( [Non-Interest Expense], [Total Revenue] )
+		formatString: 0.0%
+		displayFolder: Financial Performance
+		lineageTag: e28b061d-4765-45d2-bb06-f9fc61ba52bb
+
+	measure 'Equity to Assets' = DIVIDE ( [Total Equity], [Total Assets] )
+		formatString: 0.00%
+		displayFolder: Financial Performance
+		lineageTag: a74a9ff1-e753-40db-8cb7-7f7a423809ab
+
+	measure 'Yield on Loans' = DIVIDE ( SUM ( Financials[InterestIncomeLoans] ), AVERAGE ( Financials[GrossLoans] ) ) * DIVIDE ( 12, [_Months] )
+		formatString: 0.00%
+		displayFolder: Financial Performance
+		lineageTag: 84c73319-e5ce-4e4b-b7d5-afbf7aa32bd0
+
+	measure 'Cost of Deposits' = DIVIDE ( SUM ( Financials[InterestExpenseDeposits] ), AVERAGE ( Financials[TotalDeposits] ) ) * DIVIDE ( 12, [_Months] )
+		formatString: 0.00%
+		displayFolder: Financial Performance
+		lineageTag: 736d58a6-385b-4167-8925-653257e30d66
+
+	/// Same months of the prior year (handles the partial 2026 year).
+	measure 'Net Income PY' =
+			VAR maxd = [_Last Month End]
+			RETURN CALCULATE ( [Net Income], SAMEPERIODLASTYEAR ( FILTER ( VALUES ( 'Date'[Date] ), 'Date'[Date] <= maxd ) ) )
+		formatString: \$#,0
+		displayFolder: Financial Performance
+		lineageTag: 076ee04a-84b5-4ed9-af3a-94c41b8777ee
+
+	measure 'Net Income YoY %' = VAR py = [Net Income PY] RETURN IF ( NOT ISBLANK ( py ), DIVIDE ( [Net Income] - py, ABS ( py ) ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Financial Performance
+		lineageTag: a00acd86-a50b-46d7-8241-464b39d23481
+
+	measure 'Total Revenue PY' =
+			VAR maxd = [_Last Month End]
+			RETURN CALCULATE ( [Total Revenue], SAMEPERIODLASTYEAR ( FILTER ( VALUES ( 'Date'[Date] ), 'Date'[Date] <= maxd ) ) )
+		formatString: \$#,0
+		displayFolder: Financial Performance
+		lineageTag: 6e7df11e-2133-4e30-9b56-0a2a84b166b4
+
+	measure 'Total Revenue YoY %' = VAR py = [Total Revenue PY] RETURN IF ( NOT ISBLANK ( py ), DIVIDE ( [Total Revenue] - py, py ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Financial Performance
+		lineageTag: 5e767c5f-8f86-4846-a181-d5d85ce2bfff
+
+	measure 'Total Assets YoY %' =
+			VAR m = [_Last Month End]
+			VAR cur = CALCULATE ( SUM ( Financials[TotalAssets] ), REMOVEFILTERS ( 'Date' ), Financials[Month End] = m )
+			VAR py = CALCULATE ( SUM ( Financials[TotalAssets] ), REMOVEFILTERS ( 'Date' ), Financials[Month End] = EOMONTH ( m, -12 ) )
+			RETURN IF ( NOT ISBLANK ( py ), DIVIDE ( cur - py, py ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Financial Performance
+		lineageTag: 1f472a22-cfe2-42d4-8adb-6cb141e8a0fc
+
+	/// Sum of account balances at the last month-end in context (semi-additive snapshot).
+	measure 'Total Deposits' =
+			VAR m = [_Last Month End]
+			RETURN CALCULATE ( SUM ( 'Account Balances'[Balance] ), REMOVEFILTERS ( 'Date' ), 'Account Balances'[Month End] = m )
+		formatString: \$#,0
+		displayFolder: Deposits
+		lineageTag: 907c635a-d714-4e6f-9533-fc761c55cd99
+
+	measure 'Total Deposits YoY %' =
+			VAR m = [_Last Month End]
+			VAR cur = CALCULATE ( SUM ( 'Account Balances'[Balance] ), REMOVEFILTERS ( 'Date' ), 'Account Balances'[Month End] = m )
+			VAR py = CALCULATE ( SUM ( 'Account Balances'[Balance] ), REMOVEFILTERS ( 'Date' ), 'Account Balances'[Month End] = EOMONTH ( m, -12 ) )
+			RETURN IF ( NOT ISBLANK ( py ), DIVIDE ( cur - py, py ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Deposits
+		lineageTag: 3e1995aa-8eb1-4c0e-b1fe-4d5ce8215891
+
+	measure 'Open Deposit Accounts' =
+			VAR m = [_Last Month End]
+			RETURN CALCULATE ( DISTINCTCOUNT ( 'Account Balances'[AccountID] ), REMOVEFILTERS ( 'Date' ), 'Account Balances'[Month End] = m, 'Account Balances'[Balance] > 0 )
+		formatString: #,0
+		displayFolder: Deposits
+		lineageTag: 34efc1a2-e816-4fe4-a2e7-08b6e22b80f9
+
+	measure 'Avg Balance per Account' = DIVIDE ( [Total Deposits], [Open Deposit Accounts] )
+		formatString: \$#,0
+		displayFolder: Deposits
+		lineageTag: ee346270-3d0e-4d37-8794-fdbcee87ca57
+
+	measure 'Interest Paid to Depositors' = CALCULATE ( SUM ( Transactions[Amount] ), Transactions[Type] = "Interest Credit" )
+		formatString: \$#,0
+		displayFolder: Deposits
+		lineageTag: d24d80fe-bc32-43ce-8d4d-134b5ac8a57b
+
+	measure 'Transaction Count' = CALCULATE ( COUNTROWS ( Transactions ), Transactions[Type] <> "Interest Credit" )
+		formatString: #,0
+		displayFolder: Deposits
+		lineageTag: 4e0d11ea-db69-473a-beec-448800e3efc1
+
+	measure 'Transaction Volume' = CALCULATE ( SUMX ( Transactions, ABS ( Transactions[Amount] ) ), Transactions[Type] <> "Interest Credit" )
+		formatString: \$#,0
+		displayFolder: Deposits
+		lineageTag: 485f4698-6a7c-4641-a289-a5e0bb3ad7c4
+
+	/// Customer-driven inflows minus outflows (excludes interest credited).
+	measure 'Net Deposit Flows' = CALCULATE ( SUM ( Transactions[Amount] ), Transactions[Type] <> "Interest Credit" )
+		formatString: \$#,0
+		displayFolder: Deposits
+		lineageTag: c8085f21-e866-47ea-9298-2f890937c2a5
+
+	measure 'Card Spend' = - CALCULATE ( SUM ( Transactions[Amount] ), Transactions[Type] = "Card Purchase" )
+		formatString: \$#,0
+		displayFolder: Deposits
+		lineageTag: fd9c0e0a-e1a2-4126-8b6b-d913942dac90
+
+	/// Share of customer-initiated transactions done in mobile/online (vs branch and ATM).
+	measure 'Digital Share' =
+			DIVIDE (
+			    CALCULATE ( [Transaction Count], Transactions[Channel] IN { "Mobile", "Online" } ),
+			    CALCULATE ( [Transaction Count], Transactions[Channel] IN { "Mobile", "Online", "Branch", "ATM" } )
+			)
+		formatString: 0.0%
+		displayFolder: Deposits
+		lineageTag: adcf587d-f79e-477d-a995-430dd43d9f57
+
+	measure 'Active Customers' =
+			VAR d = [_Last Month End]
+			RETURN COUNTROWS ( FILTER ( Customers, Customers[Join Date] <= d && ( ISBLANK ( Customers[Churn Date] ) || Customers[Churn Date] > d ) ) )
+		formatString: #,0
+		displayFolder: Customers
+		lineageTag: d99e47b4-2e2b-4e8e-a885-9121aab2ff48
+
+	measure 'Customers at Period Start' =
+			VAR d = EOMONTH ( [_First Month End], -1 )
+			RETURN COUNTROWS ( FILTER ( Customers, Customers[Join Date] <= d && ( ISBLANK ( Customers[Churn Date] ) || Customers[Churn Date] > d ) ) )
+		formatString: #,0
+		isHidden
+		displayFolder: Customers
+		lineageTag: 1cb2ae17-4d20-4c68-afea-33b21201ec1f
+
+	measure 'New Customers' = CALCULATE ( COUNTROWS ( Customers ), USERELATIONSHIP ( Customers[Join Date], 'Date'[Date] ), Customers[Join Date] >= DATE ( 2023, 1, 1 ) )
+		formatString: #,0
+		displayFolder: Customers
+		lineageTag: 77ccf2a2-85f5-4bd2-83c6-4ec0123fead9
+
+	measure 'Churned Customers' = CALCULATE ( COUNTROWS ( Customers ), USERELATIONSHIP ( Customers[Churn Date], 'Date'[Date] ), NOT ISBLANK ( Customers[Churn Date] ) )
+		formatString: #,0
+		displayFolder: Customers
+		lineageTag: be930574-247e-4238-9fb7-aff2277e798c
+
+	measure 'Net Customer Growth' = [New Customers] - [Churned Customers]
+		formatString: +#,0;-#,0;0
+		displayFolder: Customers
+		lineageTag: eddcd192-26d3-4e69-aaa4-341dd01c57d7
+
+	measure 'Churn Rate (Annualized)' = DIVIDE ( [Churned Customers], [Customers at Period Start] ) * DIVIDE ( 12, [_Months] )
+		formatString: 0.0%
+		displayFolder: Customers
+		lineageTag: 64fc27a1-0d0d-4cbe-82d7-e1d86dc28331
+
+	/// Outstanding loan balances at the last month-end in context.
+	measure 'Total Loans' =
+			VAR m = [_Last Month End]
+			RETURN CALCULATE ( SUM ( 'Loan Monthly'[Loan Balance] ), REMOVEFILTERS ( 'Date' ), 'Loan Monthly'[Month End] = m )
+		formatString: \$#,0
+		displayFolder: Loans & Credit Risk
+		lineageTag: b4d61150-e043-4442-80ae-721f338eddb0
+
+	measure 'Total Loans YoY %' =
+			VAR m = [_Last Month End]
+			VAR cur = CALCULATE ( SUM ( 'Loan Monthly'[Loan Balance] ), REMOVEFILTERS ( 'Date' ), 'Loan Monthly'[Month End] = m )
+			VAR py = CALCULATE ( SUM ( 'Loan Monthly'[Loan Balance] ), REMOVEFILTERS ( 'Date' ), 'Loan Monthly'[Month End] = EOMONTH ( m, -12 ) )
+			RETURN IF ( NOT ISBLANK ( py ), DIVIDE ( cur - py, py ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Loans & Credit Risk
+		lineageTag: b6e66a55-7d96-40a1-8877-e824e8f84bb4
+
+	measure 'Active Loans' =
+			VAR m = [_Last Month End]
+			RETURN CALCULATE ( COUNTROWS ( 'Loan Monthly' ), REMOVEFILTERS ( 'Date' ), 'Loan Monthly'[Month End] = m, 'Loan Monthly'[Loan Balance] > 0 )
+		formatString: #,0
+		displayFolder: Loans & Credit Risk
+		lineageTag: 825d3a9f-e435-4a13-8c08-25068473e898
+
+	measure 'Loans 30+ Days Past Due' =
+			VAR m = [_Last Month End]
+			RETURN CALCULATE ( SUM ( 'Loan Monthly'[Loan Balance] ), REMOVEFILTERS ( 'Date' ), 'Loan Monthly'[Month End] = m, 'Loan Monthly'[Delinquency Status] IN { "30-59 DPD", "60-89 DPD", "90+ DPD" } )
+		formatString: \$#,0
+		displayFolder: Loans & Credit Risk
+		lineageTag: 2afbc238-9b55-4f6f-a5d5-37c45e265c67
+
+	/// Balances 90+ days past due.
+	measure 'Nonperforming Loans' =
+			VAR m = [_Last Month End]
+			RETURN CALCULATE ( SUM ( 'Loan Monthly'[Loan Balance] ), REMOVEFILTERS ( 'Date' ), 'Loan Monthly'[Month End] = m, 'Loan Monthly'[Delinquency Status] = "90+ DPD" )
+		formatString: \$#,0
+		displayFolder: Loans & Credit Risk
+		lineageTag: 6e455d84-cfe1-4bdf-9269-a3d9df1eb0f4
+
+	measure 'Delinquency Rate (30+)' = DIVIDE ( [Loans 30+ Days Past Due], [Total Loans] )
+		formatString: 0.00%
+		displayFolder: Loans & Credit Risk
+		lineageTag: 730e6145-06cb-4b2b-8505-1ba114889867
+
+	/// Nonperforming (90+ DPD) loans / total loans. Comparable to the FDIC noncurrent loans ratio.
+	measure 'NPL Ratio' = DIVIDE ( [Nonperforming Loans], [Total Loans] )
+		formatString: 0.00%
+		displayFolder: Loans & Credit Risk
+		lineageTag: 4844a752-b2cf-4a55-948d-10690e1419ed
+
+	measure 'Net Charge-Offs' = SUM ( 'Loan Monthly'[Charge-Off] )
+		formatString: \$#,0
+		displayFolder: Loans & Credit Risk
+		lineageTag: 10994e8e-0b89-4fee-89a9-9e82ede8b7e2
+
+	/// Charge-offs / average loans, annualized.
+	measure 'NCO Ratio (Annualized)' = DIVIDE ( [Net Charge-Offs], SUM ( 'Loan Monthly'[Loan Balance] ) ) * 12
+		formatString: 0.00%
+		displayFolder: Loans & Credit Risk
+		lineageTag: 18fcc4de-9ff4-4692-a30a-6d4fd6668109
+
+	measure 'Loan Originations' = CALCULATE ( SUM ( Loans[Original Amount] ), USERELATIONSHIP ( Loans[Origination Date], 'Date'[Date] ), Loans[Origination Date] >= DATE ( 2023, 1, 1 ) )
+		formatString: \$#,0
+		displayFolder: Loans & Credit Risk
+		lineageTag: c3afea33-ce79-4bd2-badc-2145ca1de838
+
+	measure 'Loans Originated' = CALCULATE ( COUNTROWS ( Loans ), USERELATIONSHIP ( Loans[Origination Date], 'Date'[Date] ), Loans[Origination Date] >= DATE ( 2023, 1, 1 ) )
+		formatString: #,0
+		displayFolder: Loans & Credit Risk
+		lineageTag: b8015012-29c1-4072-bfaa-8a77b10124b4
+
+	/// Balance-weighted average interest rate of the outstanding loan book.
+	measure 'Avg Loan Rate' =
+			VAR m = [_Last Month End]
+			RETURN CALCULATE ( DIVIDE ( SUMX ( 'Loan Monthly', 'Loan Monthly'[Loan Balance] * RELATED ( Loans[Interest Rate %] ) ), SUM ( 'Loan Monthly'[Loan Balance] ) ) / 100, REMOVEFILTERS ( 'Date' ), 'Loan Monthly'[Month End] = m )
+		formatString: 0.00%
+		displayFolder: Loans & Credit Risk
+		lineageTag: 40dea44c-169d-45b1-b24b-d26548cf88ce
+
+	measure 'Loan to Deposit Ratio' = DIVIDE ( [Total Loans], [Total Deposits] )
+		formatString: 0.0%
+		displayFolder: Loans & Credit Risk
+		lineageTag: 8604c747-9767-4c29-ad10-be71c08668f7
+
+	measure '_Peer Report Date' = CALCULATE ( MAX ( 'FDIC Peers'[Report Date] ) )
+		formatString: yyyy-mm-dd
+		isHidden
+		displayFolder: Peer Benchmark (FDIC)
+		lineageTag: c4fa9337-2358-45b9-96fe-85abb3bea9ee
+
+	measure 'Peer Banks' =
+			VAR d = [_Peer Report Date]
+			RETURN CALCULATE ( COUNTROWS ( 'FDIC Peers' ), REMOVEFILTERS ( 'Date' ), 'FDIC Peers'[Report Date] = d )
+		formatString: #,0
+		displayFolder: Peer Benchmark (FDIC)
+		lineageTag: 74ab8d19-8915-4f13-85ee-7eba9b48b81c
+
+	measure 'Peer As-Of Quarter' = VAR d = [_Peer Report Date] RETURN "Q" & QUARTER ( d ) & " " & YEAR ( d )
+		displayFolder: Peer Benchmark (FDIC)
+		lineageTag: 8e932cfa-7310-4314-8aac-c6432c151cf9
+
+	/// Summit Community Bank's value for the selected Peer Metric, on the FDIC basis (year-to-date annualized for income ratios).
+	measure 'Bank Value' =
+			VAR metric = SELECTEDVALUE ( 'Peer Metrics'[Metric] )
+			RETURN
+			    SWITCH (
+			        metric,
+			        "Return on Assets", CALCULATE ( [Return on Assets], DATESYTD ( 'Date'[Date] ) ),
+			        "Return on Equity", CALCULATE ( [Return on Equity], DATESYTD ( 'Date'[Date] ) ),
+			        "Net Interest Margin", CALCULATE ( [Net Interest Margin], DATESYTD ( 'Date'[Date] ) ),
+			        "Efficiency Ratio", CALCULATE ( [Efficiency Ratio], DATESYTD ( 'Date'[Date] ) ),
+			        "Noncurrent Loans Ratio", [NPL Ratio],
+			        "Loans to Deposits", [Loan to Deposit Ratio],
+			        "Equity to Assets", [Equity to Assets]
+			    )
+		formatString: 0.00%
+		displayFolder: Peer Benchmark (FDIC)
+		lineageTag: 1e3607f0-974b-4390-8873-ffb09b9e8465
+
+	/// Median of ~770 US banks with $1-5B in assets (FDIC call reports) for the selected metric and quarter.
+	measure 'Peer Median' =
+			VAR metric = SELECTEDVALUE ( 'Peer Metrics'[Metric] )
+			VAR d = [_Peer Report Date]
+			VAR t = CALCULATETABLE ( 'FDIC Peers', REMOVEFILTERS ( 'Date' ), 'FDIC Peers'[Report Date] = d )
+			VAR vals =
+			    FILTER (
+			        SELECTCOLUMNS (
+			            t,
+			            "v", SWITCH ( metric,
+			                "Return on Assets", 'FDIC Peers'[ROA],
+			                "Return on Equity", 'FDIC Peers'[ROE],
+			                "Net Interest Margin", 'FDIC Peers'[NIM],
+			                "Efficiency Ratio", 'FDIC Peers'[Efficiency Ratio],
+			                "Noncurrent Loans Ratio", 'FDIC Peers'[Noncurrent Loans Ratio],
+			                "Loans to Deposits", 'FDIC Peers'[Loans to Deposits],
+			                "Equity to Assets", 'FDIC Peers'[Equity to Assets] )
+			        ),
+			        NOT ISBLANK ( [v] )
+			    )
+			RETURN MEDIANX ( vals, [v] )
+		formatString: 0.00%
+		displayFolder: Peer Benchmark (FDIC)
+		lineageTag: cabdad50-0007-44a2-815f-acc29612eb22
+
+	measure 'Peer 25th Percentile' =
+			VAR metric = SELECTEDVALUE ( 'Peer Metrics'[Metric] )
+			VAR d = [_Peer Report Date]
+			VAR t = CALCULATETABLE ( 'FDIC Peers', REMOVEFILTERS ( 'Date' ), 'FDIC Peers'[Report Date] = d )
+			VAR vals =
+			    FILTER (
+			        SELECTCOLUMNS (
+			            t,
+			            "v", SWITCH ( metric,
+			                "Return on Assets", 'FDIC Peers'[ROA],
+			                "Return on Equity", 'FDIC Peers'[ROE],
+			                "Net Interest Margin", 'FDIC Peers'[NIM],
+			                "Efficiency Ratio", 'FDIC Peers'[Efficiency Ratio],
+			                "Noncurrent Loans Ratio", 'FDIC Peers'[Noncurrent Loans Ratio],
+			                "Loans to Deposits", 'FDIC Peers'[Loans to Deposits],
+			                "Equity to Assets", 'FDIC Peers'[Equity to Assets] )
+			        ),
+			        NOT ISBLANK ( [v] )
+			    )
+			RETURN PERCENTILEX.INC ( vals, [v], 0.25 )
+		formatString: 0.00%
+		displayFolder: Peer Benchmark (FDIC)
+		lineageTag: eb159a32-f379-4b31-aadd-ca20d9f002bb
+
+	measure 'Peer 75th Percentile' =
+			VAR metric = SELECTEDVALUE ( 'Peer Metrics'[Metric] )
+			VAR d = [_Peer Report Date]
+			VAR t = CALCULATETABLE ( 'FDIC Peers', REMOVEFILTERS ( 'Date' ), 'FDIC Peers'[Report Date] = d )
+			VAR vals =
+			    FILTER (
+			        SELECTCOLUMNS (
+			            t,
+			            "v", SWITCH ( metric,
+			                "Return on Assets", 'FDIC Peers'[ROA],
+			                "Return on Equity", 'FDIC Peers'[ROE],
+			                "Net Interest Margin", 'FDIC Peers'[NIM],
+			                "Efficiency Ratio", 'FDIC Peers'[Efficiency Ratio],
+			                "Noncurrent Loans Ratio", 'FDIC Peers'[Noncurrent Loans Ratio],
+			                "Loans to Deposits", 'FDIC Peers'[Loans to Deposits],
+			                "Equity to Assets", 'FDIC Peers'[Equity to Assets] )
+			        ),
+			        NOT ISBLANK ( [v] )
+			    )
+			RETURN PERCENTILEX.INC ( vals, [v], 0.75 )
+		formatString: 0.00%
+		displayFolder: Peer Benchmark (FDIC)
+		lineageTag: cb32954a-1988-41b3-ba70-f67685b39c29
+
+	/// Share of peer banks that Summit Community Bank outperforms on this metric (direction-aware: lower is better for efficiency and noncurrent loans).
+	measure 'Bank Percentile Rank' =
+			VAR metric = SELECTEDVALUE ( 'Peer Metrics'[Metric] )
+			VAR d = [_Peer Report Date]
+			VAR t = CALCULATETABLE ( 'FDIC Peers', REMOVEFILTERS ( 'Date' ), 'FDIC Peers'[Report Date] = d )
+			VAR vals =
+			    FILTER (
+			        SELECTCOLUMNS (
+			            t,
+			            "v", SWITCH ( metric,
+			                "Return on Assets", 'FDIC Peers'[ROA],
+			                "Return on Equity", 'FDIC Peers'[ROE],
+			                "Net Interest Margin", 'FDIC Peers'[NIM],
+			                "Efficiency Ratio", 'FDIC Peers'[Efficiency Ratio],
+			                "Noncurrent Loans Ratio", 'FDIC Peers'[Noncurrent Loans Ratio],
+			                "Loans to Deposits", 'FDIC Peers'[Loans to Deposits],
+			                "Equity to Assets", 'FDIC Peers'[Equity to Assets] )
+			        ),
+			        NOT ISBLANK ( [v] )
+			    )
+			VAR b = [Bank Value]
+			VAR hib = SELECTEDVALUE ( 'Peer Metrics'[Higher Is Better], TRUE () )
+			VAR beaten = COUNTROWS ( FILTER ( vals, IF ( hib, [v] < b, [v] > b ) ) )
+			RETURN IF ( NOT ISBLANK ( b ), DIVIDE ( beaten, COUNTROWS ( vals ) ) )
+		formatString: 0%
+		displayFolder: Peer Benchmark (FDIC)
+		lineageTag: d3e6f67f-fc8d-489a-bfe6-bfe445b883f5
+
+	/// Difference from the peer median in percentage points.
+	measure 'Bank vs Peer (pp)' = IF ( NOT ISBLANK ( [Bank Value] ), ( [Bank Value] - [Peer Median] ) * 100 )
+		formatString: +0.00 "pp";-0.00 "pp";0.00 "pp"
+		displayFolder: Peer Benchmark (FDIC)
+		lineageTag: aa7b4792-2b26-4943-a5b3-e8bb13906371
+
+	measure 'Bank vs Peer Color' =
+			VAR diff = [Bank Value] - [Peer Median]
+			VAR hib = SELECTEDVALUE ( 'Peer Metrics'[Higher Is Better], TRUE () )
+			RETURN IF ( ISBLANK ( [Bank Value] ), "#9CA3AF", IF ( ( hib && diff >= 0 ) || ( NOT hib && diff <= 0 ), "#22C55E", "#EF4444" ) )
+		isHidden
+		displayFolder: Peer Benchmark (FDIC)
+		lineageTag: eb8bba24-4bbc-4078-ad56-5369b1f41197
+
+	measure 'Peer Median ROA' = CALCULATE ( [Peer Median], 'Peer Metrics'[Metric] = "Return on Assets" )
+		formatString: 0.00%
+		displayFolder: Peer Benchmark (FDIC)
+		lineageTag: abad284b-b3a0-4df9-bbc8-1924baa6d0b1
+
+	measure 'Bank Percentile ROA' = CALCULATE ( [Bank Percentile Rank], 'Peer Metrics'[Metric] = "Return on Assets" )
+		formatString: 0%
+		displayFolder: Peer Benchmark (FDIC)
+		lineageTag: 27ee99c6-f8b9-46e7-94b4-3d8b926833ee
+
+	measure 'Peer Median NIM' = CALCULATE ( [Peer Median], 'Peer Metrics'[Metric] = "Net Interest Margin" )
+		formatString: 0.00%
+		displayFolder: Peer Benchmark (FDIC)
+		lineageTag: 41b5c663-d0e1-41e3-b6f3-92a03759e880
+
+	measure 'Bank Percentile NIM' = CALCULATE ( [Bank Percentile Rank], 'Peer Metrics'[Metric] = "Net Interest Margin" )
+		formatString: 0%
+		displayFolder: Peer Benchmark (FDIC)
+		lineageTag: 13b262e4-9ef9-4087-9269-2f1f6846d9a8
+
+	measure 'Peer Median Efficiency' = CALCULATE ( [Peer Median], 'Peer Metrics'[Metric] = "Efficiency Ratio" )
+		formatString: 0.00%
+		displayFolder: Peer Benchmark (FDIC)
+		lineageTag: b61729a1-8b5a-4846-b1bb-dc28ff1abc14
+
+	measure 'Bank Percentile Efficiency' = CALCULATE ( [Bank Percentile Rank], 'Peer Metrics'[Metric] = "Efficiency Ratio" )
+		formatString: 0%
+		displayFolder: Peer Benchmark (FDIC)
+		lineageTag: a43fa43b-38de-45cf-8f59-9397148e778c
+
+	measure 'Peer Median NPL' = CALCULATE ( [Peer Median], 'Peer Metrics'[Metric] = "Noncurrent Loans Ratio" )
+		formatString: 0.00%
+		displayFolder: Peer Benchmark (FDIC)
+		lineageTag: 90d9cedb-d664-4d52-9dc9-4dbac815b8f9
+
+	measure 'Bank Percentile NPL' = CALCULATE ( [Bank Percentile Rank], 'Peer Metrics'[Metric] = "Noncurrent Loans Ratio" )
+		formatString: 0%
+		displayFolder: Peer Benchmark (FDIC)
+		lineageTag: 638af78f-5f80-4f31-9d6a-ac8bb432df8e
+
+	measure 'Bank ROA (YTD)' = CALCULATE ( [Return on Assets], DATESYTD ( 'Date'[Date] ) )
+		formatString: 0.00%
+		displayFolder: Peer Benchmark (FDIC)
+		lineageTag: a94258cf-5db2-4685-b605-75fd19ea3e26
+
+	measure 'Bank NIM (YTD)' = CALCULATE ( [Net Interest Margin], DATESYTD ( 'Date'[Date] ) )
+		formatString: 0.00%
+		displayFolder: Peer Benchmark (FDIC)
+		lineageTag: 07c563d3-ed3d-49a8-9c70-593f2a45a53e
+
+	measure 'Bank Efficiency (YTD)' = CALCULATE ( [Efficiency Ratio], DATESYTD ( 'Date'[Date] ) )
+		formatString: 0.0%
+		displayFolder: Peer Benchmark (FDIC)
+		lineageTag: b80d6d59-6e52-4e0b-a494-2aa00585e29c
+
+	measure 'Assets Trend' =
+			VAR v = [Total Assets YoY %]
+			RETURN IF ( ISBLANK ( v ), "No prior-year data", IF ( v >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( v ), "0.0%" ) & " vs last year" )
+		displayFolder: KPI Labels
+		lineageTag: 42d126c7-6035-4999-892c-4889689fbb67
+
+	measure 'Assets Trend Color' =
+			VAR v = [Total Assets YoY %]
+			RETURN IF ( ISBLANK ( v ), "#9CA3AF", IF ( ( v >= 0 ) = TRUE (), "#22C55E", "#EF4444" ) )
+		isHidden
+		displayFolder: KPI Labels
+		lineageTag: 0e6940fd-6eb8-457b-910b-ae81e900a668
+
+	measure 'Deposits Trend' =
+			VAR v = [Total Deposits YoY %]
+			RETURN IF ( ISBLANK ( v ), "No prior-year data", IF ( v >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( v ), "0.0%" ) & " vs last year" )
+		displayFolder: KPI Labels
+		lineageTag: 3d992c19-68cf-49a7-8d53-cd0f5da49edc
+
+	measure 'Deposits Trend Color' =
+			VAR v = [Total Deposits YoY %]
+			RETURN IF ( ISBLANK ( v ), "#9CA3AF", IF ( ( v >= 0 ) = TRUE (), "#22C55E", "#EF4444" ) )
+		isHidden
+		displayFolder: KPI Labels
+		lineageTag: dd38089a-6175-4c79-accd-8c1e68aa82b3
+
+	measure 'Loans Trend' =
+			VAR v = [Total Loans YoY %]
+			RETURN IF ( ISBLANK ( v ), "No prior-year data", IF ( v >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( v ), "0.0%" ) & " vs last year" )
+		displayFolder: KPI Labels
+		lineageTag: 984c6805-1e9e-4100-aca3-a3932a8b72da
+
+	measure 'Loans Trend Color' =
+			VAR v = [Total Loans YoY %]
+			RETURN IF ( ISBLANK ( v ), "#9CA3AF", IF ( ( v >= 0 ) = TRUE (), "#22C55E", "#EF4444" ) )
+		isHidden
+		displayFolder: KPI Labels
+		lineageTag: 6a75d956-359f-4dd9-84df-3960715a6888
+
+	measure 'Net Income Trend' =
+			VAR v = CALCULATE ( [Net Income YoY %], DATESYTD ( 'Date'[Date] ) )
+			RETURN IF ( ISBLANK ( v ), "No prior-year data", IF ( v >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( v ), "0.0%" ) & " YTD vs same period LY" )
+		displayFolder: KPI Labels
+		lineageTag: ecc126cd-68f1-4f62-87e9-b9273a52d375
+
+	measure 'Net Income Trend Color' =
+			VAR v = CALCULATE ( [Net Income YoY %], DATESYTD ( 'Date'[Date] ) )
+			RETURN IF ( ISBLANK ( v ), "#9CA3AF", IF ( v >= 0, "#22C55E", "#EF4444" ) )
+		isHidden
+		displayFolder: KPI Labels
+		lineageTag: f55ee129-26b5-4070-aca8-b83398184b73
+
+	measure 'Revenue Trend' =
+			VAR v = [Total Revenue YoY %]
+			RETURN IF ( ISBLANK ( v ), "No prior-year data", IF ( v >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( v ), "0.0%" ) & " vs same period LY" )
+		displayFolder: KPI Labels
+		lineageTag: 8a49cd34-2ce4-4a48-b3e9-861839a5a704
+
+	measure 'Revenue Trend Color' =
+			VAR v = [Total Revenue YoY %]
+			RETURN IF ( ISBLANK ( v ), "#9CA3AF", IF ( ( v >= 0 ) = TRUE (), "#22C55E", "#EF4444" ) )
+		isHidden
+		displayFolder: KPI Labels
+		lineageTag: 87d92456-5f53-4b45-b0ee-3a351c78d543
+
+	measure 'ROA vs Peer Label' = VAR p = [Peer Median ROA] VAR b = [Bank ROA (YTD)] RETURN IF ( ISBLANK ( b ), BLANK (), IF ( b >= p, "▲ ", "▼ " ) & FORMAT ( ABS ( b - p ) * 100, "0.00" ) & " pp vs peer median" )
+		displayFolder: KPI Labels
+		lineageTag: 644e5b68-c7b4-48ef-b84b-f8b6c5b5c515
+
+	measure 'ROA vs Peer Label Color' = IF ( [Bank ROA (YTD)] >= [Peer Median ROA], "#22C55E", "#EF4444" )
+		isHidden
+		displayFolder: KPI Labels
+		lineageTag: 9d60abc2-25a5-470c-beb8-f37ba15d628f
+
+	measure 'NPL vs Peer Label' = VAR p = [Peer Median NPL] VAR b = [NPL Ratio] RETURN IF ( ISBLANK ( b ), BLANK (), IF ( b <= p, "▼ ", "▲ " ) & FORMAT ( ABS ( b - p ) * 100, "0.00" ) & " pp vs peer median" )
+		displayFolder: KPI Labels
+		lineageTag: 9f4b1f93-e37a-4548-8651-ea5d7150fafc
+
+	measure 'NPL vs Peer Label Color' = IF ( [NPL Ratio] <= [Peer Median NPL], "#22C55E", "#EF4444" )
+		isHidden
+		displayFolder: KPI Labels
+		lineageTag: 5eea532b-99b7-45bf-a091-bb9de59374c0
+
+	measure 'Financial Insight' =
+			VAR ni = CALCULATE ( [Net Income YoY %], DATESYTD ( 'Date'[Date] ) )
+			VAR roa = [Bank ROA (YTD)]
+			VAR proa = [Peer Median ROA]
+			VAR eff = [Bank Efficiency (YTD)]
+			VAR peff = [Peer Median Efficiency]
+			VAR npl = [NPL Ratio]
+			VAR pnpl = [Peer Median NPL]
+			RETURN
+			    "Net income " & IF ( ISBLANK ( ni ), "n/a", FORMAT ( ni, "+0%;-0%" ) & " YTD vs LY" )
+			        & "  ·  ROA " & FORMAT ( roa, "0.00%" ) & IF ( roa >= proa, " beats", " trails" ) & " peers (" & FORMAT ( proa, "0.00%" ) & ")"
+			        & "  ·  Efficiency " & FORMAT ( eff, "0.0%" ) & IF ( eff <= peff, " better than", " worse than" ) & " peers (" & FORMAT ( peff, "0.0%" ) & ")"
+			        & "  ·  NPL " & FORMAT ( npl, "0.00%" ) & " vs " & FORMAT ( pnpl, "0.00%" ) & IF ( npl <= pnpl, " (stronger credit)", " (weaker credit)" )
+		displayFolder: KPI Labels
+		lineageTag: aa004597-fbbe-4fed-a646-1458b9897a11
+
+	measure 'Customer Growth Label' = VAR g = CALCULATE ( [Net Customer Growth], DATESYTD ( 'Date'[Date] ) ) RETURN IF ( g >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( g ), "#,0" ) & " net new customers YTD"
+		displayFolder: KPI Labels
+		lineageTag: 8db4831b-fe68-45d3-8683-80f632489447
+
+	measure 'Customer Growth Label Color' = IF ( CALCULATE ( [Net Customer Growth], DATESYTD ( 'Date'[Date] ) ) >= 0, "#22C55E", "#EF4444" )
+		isHidden
+		displayFolder: KPI Labels
+		lineageTag: 03ccd232-73e1-4c65-8b32-095d8b22319b
+
+	measure 'Cost of Deposits Label' = FORMAT ( CALCULATE ( [Interest Paid to Depositors], DATESYTD ( 'Date'[Date] ) ) / 1000000, "$#,0.0" ) & "M interest paid YTD"
+		displayFolder: KPI Labels
+		lineageTag: fad5eab6-456a-4e12-a5e1-352fbf8a689c
+
+	measure 'Digital Label' = FORMAT ( CALCULATE ( [Transaction Count], DATESYTD ( 'Date'[Date] ) ), "#,0" ) & " customer transactions YTD"
+		displayFolder: KPI Labels
+		lineageTag: e947cbe9-257c-40ec-bea8-398edb656b73
+
+	measure 'Churn Label' = FORMAT ( [Churned Customers], "#,0" ) & " customers left in period"
+		displayFolder: KPI Labels
+		lineageTag: 73562812-99b1-49ed-a353-560452432006
+
+	measure 'Originations Label' = FORMAT ( CALCULATE ( [Loans Originated], DATESYTD ( 'Date'[Date] ) ), "#,0" ) & " new loans booked YTD"
+		displayFolder: KPI Labels
+		lineageTag: 208736b1-4071-493c-b3bb-696ba95b87c1
+
+	measure 'NCO Label' = FORMAT ( CALCULATE ( [Net Charge-Offs], DATESYTD ( 'Date'[Date] ) ) / 1000000, "$#,0.0" ) & "M charged off YTD"
+		displayFolder: KPI Labels
+		lineageTag: 8011af7c-f830-416f-a0c7-e8579503f684
+
+	measure 'Peer Group Label' = "US banks with $1-5B assets · " & [Peer As-Of Quarter]
+		displayFolder: KPI Labels
+		lineageTag: 3b03cd86-039d-43c1-b725-d12d490e0b14
+
+	measure 'Efficiency Percentile Label' = "Better than " & FORMAT ( [Bank Percentile Efficiency], "0%" ) & " of peers"
+		displayFolder: KPI Labels
+		lineageTag: 58314f83-25c3-42bd-907f-61243b6259cc
+
+	measure 'Efficiency Percentile Label Color' = IF ( [Bank Percentile Efficiency] >= 0.5, "#22C55E", "#EF4444" )
+		isHidden
+		displayFolder: KPI Labels
+		lineageTag: dd0ee5d3-71ed-490c-be78-7c5656ff57e6
+
+	measure 'Neutral Label Color' = "#A1A1AA"
+		isHidden
+		displayFolder: KPI Labels
+		lineageTag: 03f944aa-a401-4bf8-bc53-d2e0cc5aaf9f
+
+	measure 'Peer Median L/D' = CALCULATE ( [Peer Median], 'Peer Metrics'[Metric] = "Loans to Deposits" )
+		formatString: 0.0%
+		displayFolder: Peer Benchmark (FDIC)
+		lineageTag: e5b2b53b-1553-4d6e-ab54-c58e0d85ee8a
+
+	measure 'Peer Median NIM vs Bank' = VAR p = [Peer Median NIM] VAR b = [Bank NIM (YTD)] RETURN IF ( b >= p, "▲ ", "▼ " ) & FORMAT ( ABS ( b - p ) * 100, "0.00" ) & " pp vs peer median"
+		displayFolder: KPI Labels
+		lineageTag: edafb6ee-d8de-405a-b6f3-85cee3f87cd7
+
+	measure 'Peer Median NIM vs Bank Color' = IF ( [Bank NIM (YTD)] >= [Peer Median NIM], "#22C55E", "#EF4444" )
+		isHidden
+		displayFolder: KPI Labels
+		lineageTag: 94c2cfe5-93ab-4073-b911-e6975f22b5c0
+
+	measure 'Net Income (YTD)' = CALCULATE ( [Net Income], DATESYTD ( 'Date'[Date] ) )
+		formatString: \$#,0
+		displayFolder: Financial Performance
+		lineageTag: 88ac7a43-ce00-465a-973d-495d7f0c1eb2
+
+	measure 'Cost of Deposits (YTD)' = CALCULATE ( [Cost of Deposits], DATESYTD ( 'Date'[Date] ) )
+		formatString: 0.00%
+		displayFolder: Deposits
+		lineageTag: 44637a62-4038-4692-89a0-f6da5d96d080
+
+	measure 'Digital Share (YTD)' = CALCULATE ( [Digital Share], DATESYTD ( 'Date'[Date] ) )
+		formatString: 0.0%
+		displayFolder: Deposits
+		lineageTag: 9e47f955-155c-4876-bc7c-34b7fd4141d9
+
+	measure 'Loan Originations (YTD)' = CALCULATE ( [Loan Originations], DATESYTD ( 'Date'[Date] ) )
+		formatString: \$#,0
+		displayFolder: Loans & Credit Risk
+		lineageTag: 3138e907-311d-47e5-a694-277000053a77
+
+	measure 'NCO Ratio (YTD)' = CALCULATE ( [NCO Ratio (Annualized)], DATESYTD ( 'Date'[Date] ) )
+		formatString: 0.00%
+		displayFolder: Loans & Credit Risk
+		lineageTag: 2158c8fb-cd1c-4ff8-a401-b7ace7848706
+
+	measure '30-59 DPD Balance' = CALCULATE ( [Loans 30+ Days Past Due], 'Loan Monthly'[Delinquency Status] = "30-59 DPD" )
+		formatString: \$#,0
+		displayFolder: Loans & Credit Risk
+		lineageTag: 6b3950ac-3fbf-4dcb-aa02-2924c0ff8627
+
+	measure '60-89 DPD Balance' = CALCULATE ( [Loans 30+ Days Past Due], 'Loan Monthly'[Delinquency Status] = "60-89 DPD" )
+		formatString: \$#,0
+		displayFolder: Loans & Credit Risk
+		lineageTag: d9f43d9c-a0f3-4c63-8c50-5ab9e3ddfc4f
+
+	measure '90+ DPD Balance' = CALCULATE ( [Loans 30+ Days Past Due], 'Loan Monthly'[Delinquency Status] = "90+ DPD" )
+		formatString: \$#,0
+		displayFolder: Loans & Credit Risk
+		lineageTag: f88b2d77-f7e8-4600-9e28-3b2e095aae87
+
+	column Hidden
+		isHidden
+		lineageTag: f1e01739-4068-41d5-b017-cae842f1d0c9
+		isNameInferred
+		sourceColumn: [Hidden]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW ( "Hidden", BLANK () )
+

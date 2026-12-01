@@ -1,0 +1,6 @@
+/// Folder containing the bank CSV files (change this after cloning the repo).
+expression DataFolder = "C:\Users\gamin\OneDrive\Desktop\POWER BI Dataset\bank\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: d6799512-2b4d-444f-97c8-e3c80ac7cd8f
+
+	annotation PBI_ResultType = Text
+

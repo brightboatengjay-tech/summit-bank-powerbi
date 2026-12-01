@@ -1,0 +1,178 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1557.2672584550337,
+            "y": 633.567946763407
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "180abefb-fbbf-4e2e-a6d5-dd0b45dc0a66",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 615.53721160156465,
+            "y": 1231.5830901589552
+          },
+          "nodeIndex": "Account Balances",
+          "nodeLineageTag": "789299f1-5fb0-4c85-9cd5-09421931459b",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1119.8880261692238,
+            "y": 1269.135893526814
+          },
+          "nodeIndex": "Accounts",
+          "nodeLineageTag": "1a117894-378e-4e3e-ba49-6bb326ef265b",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1323.2672584550332,
+            "y": 1016.1857189545906
+          },
+          "nodeIndex": "Branches",
+          "nodeLineageTag": "575b4ac6-f150-4715-95c7-5ae89f520efe",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 640.7136731454309,
+            "y": 645.91418767527466
+          },
+          "nodeIndex": "Customers",
+          "nodeLineageTag": "5683ac76-c761-46ec-8e0b-df9579422d27",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 391.60560291893546,
+            "y": 298.13767611048434
+          },
+          "nodeIndex": "Date",
+          "nodeLineageTag": "b80d138b-fe86-4c3e-acbb-6709e81556c6",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 458.07028374644722
+          },
+          "nodeIndex": "FDIC Peers",
+          "nodeLineageTag": "a3c1e0ca-3b93-4bff-97c4-31ac3c89be77",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 104.53433833114025,
+            "y": 104.33465543959574
+          },
+          "nodeIndex": "Financials",
+          "nodeLineageTag": "936518ef-f088-4920-bdc4-d5cb4aa153f2",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 391.67138388811406,
+            "y": -50
+          },
+          "nodeIndex": "Loan Monthly",
+          "nodeLineageTag": "133a7ae9-7c5d-4b71-9230-0cc283160a78",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 799.26752277885817,
+            "y": 292.28299751989243
+          },
+          "nodeIndex": "Loans",
+          "nodeLineageTag": "c1ec84f3-32f4-4918-8825-2483f3abb021",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1841.2672584550337,
+            "y": 707.567946763407
+          },
+          "nodeIndex": "Peer Metrics",
+          "nodeLineageTag": "d43d0c5b-df97-494f-b0d0-a24e673bc6bb",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 902.47468906219365,
+            "y": 993.23967401578989
+          },
+          "nodeIndex": "Transactions",
+          "nodeLineageTag": "1287b533-2e94-43a9-97ac-3ee781b23a57",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}
